@@ -86,7 +86,7 @@ This RAG system follows a clean separation of concerns with distinct layers:
 - **Supabase Edge Functions** (Deno runtime)
 - **PostgreSQL with pgvector** for vector storage
 - **Supabase AI** (gte-small model) for embeddings
-- **Claude 3.5 Sonnet** for answer generation
+- **Groq / Llama 3.3 70B** for answer generation (free tier)
 
 ### Infrastructure
 - **Supabase** for database, edge functions, and hosting
@@ -117,7 +117,7 @@ This RAG system follows a clean separation of concerns with distinct layers:
 2. Perform vector similarity search against all chunks
 3. Filter by similarity threshold (0.5) and return top-5 chunks
 4. Build constrained prompt with retrieved context
-5. Generate answer using Claude with zero temperature
+5. Generate answer using Groq (Llama 3.3 70B) with low temperature
 6. Extract citations from answer
 7. Log query and results
 
@@ -165,7 +165,7 @@ This RAG system follows a clean separation of concerns with distinct layers:
 
 - Node.js 18+ and npm
 - Supabase account and project
-- Anthropic API key (for Claude)
+- Groq API key (free at [console.groq.com/keys](https://console.groq.com/keys))
 
 ### 1. Clone and Install
 
@@ -186,11 +186,11 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 The Supabase service role key is automatically available in edge functions.
 
-### 3. Configure Anthropic API Key
+### 3. Configure Groq API Key (Free LLM)
 
 In your Supabase project dashboard:
-1. Navigate to Edge Functions settings
-2. Add environment variable: `ANTHROPIC_API_KEY=your_anthropic_key`
+1. Navigate to **Project Settings** > **Edge Functions** > **Secrets**
+2. Add secret: `GROQ_API_KEY` with your key from [console.groq.com/keys](https://console.groq.com/keys)
 
 ### 4. Database Setup
 
@@ -214,7 +214,7 @@ npm run dev
 Then in a separate terminal:
 
 ```bash
-npx tsx backend/scripts/seed-documents.ts
+npm run seed
 ```
 
 This will ingest all mock documents, chunk them, generate embeddings, and store them in the database.
@@ -294,13 +294,14 @@ Navigate to `http://localhost:5173`
 - **RLS**: Fine-grained access control for multi-tenant scenarios
 - **Scalability**: Handles growth without infrastructure management
 
-### Why Claude for Generation?
+### Why Groq (Llama 3.3 70B) for Generation?
 
-- **Context Understanding**: Strong performance on long context (up to 200K tokens)
-- **Instruction Following**: Reliably follows constrained prompting rules
+- **Free Tier**: Generous free usage at [console.groq.com](https://console.groq.com)
+- **Speed**: Ultra-low latency inference (hundreds of tokens/second)
+- **Context Understanding**: Strong performance on long context (131K tokens)
+- **Instruction Following**: Reliably follows constrained RAG prompting rules
 - **Refusal Behavior**: Good at saying "I don't know" when appropriate
 - **Citation Quality**: Generates well-formatted inline citations
-- **Low Temperature**: Deterministic generation at temperature 0
 
 ## Chunking Strategy
 
@@ -490,7 +491,7 @@ Example: `[Source 1: HR Policy Handbook 2024 - Paid Time Off]`
 1. **Static Knowledge**: Documents must be manually re-ingested for updates
 2. **No Multi-Turn**: Each query is independent, no conversation memory
 3. **English Only**: Embedding model and documents are English
-4. **Single Language Model**: Only Claude, no model selection
+4. **Single Language Model**: Groq (Llama 3.3 70B), no model selection in UI
 5. **No Re-Ranking**: Uses raw similarity scores without neural re-ranker
 6. **No Access Control**: All documents visible to all users
 7. **Embedding Model**: gte-small is smaller/less powerful than multilingual models
@@ -679,6 +680,8 @@ project/
 ```
 
 ## Deployment
+
+**Quick deploy**: See [DEPLOY.md](DEPLOY.md) for step-by-step Vercel + Supabase deployment (free tier).
 
 ### Production Checklist
 
